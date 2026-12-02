@@ -5,20 +5,20 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "Debug executable 'rust-seed'",
+            "name": "Debug a day",
             "type": "lldb",
             "request": "launch",
             "cargo": {
-                "args": ["run", "--bin=rust-seed"]
+                "args": ["run", "--bin=${input:day}"]
             },
             "args": []
         },
         {
-            "name": "Debug unit tests in executable 'rust-seed'",
+            "name": "Debug the unit tests of a day",
             "type": "lldb",
             "request": "launch",
             "cargo": {
-                "args": ["test", "--no-run", "--bin=rust-seed"]
+                "args": ["test", "--no-run", "--bin=${input:day}"]
             },
             "args": []
         },
@@ -30,6 +30,14 @@
                 "args": ["test", "--no-run", "--test=integration_tests"]
             },
             "args": []
+        }
+    ],
+    "inputs": [
+        {
+            "id": "day",
+            "type": "promptString",
+            "description": "Day to debug, as in `src/bin/<day>.rs`",
+            "default": "01"
         }
     ]
 }

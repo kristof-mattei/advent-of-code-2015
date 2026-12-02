@@ -73,21 +73,9 @@ RUN rustup target add "${TARGET}"
 
 # building an empty app with only the manifests and Cargo.lock puts the dependencies in their own layer, which Docker's layer cache reuses while they do not change
 WORKDIR /build
+RUN cargo init --bin --vcs none --name "${APPLICATION_NAME}"
 COPY ./.cargo ./.cargo
 COPY ./Cargo.toml ./Cargo.lock ./
-
-# main crate
-WORKDIR /build/crates/
-RUN cargo new --bin --vcs none "${APPLICATION_NAME}"
-COPY ./crates/${APPLICATION_NAME}/Cargo.toml ./${APPLICATION_NAME}/Cargo.toml
-RUN echo "fn main() {}" > "./${APPLICATION_NAME}/src/build.rs"
-
-# repeat this for each crate
-WORKDIR /build/crates/
-RUN cargo new --lib --vcs none shared
-COPY ./crates/shared/Cargo.toml ./shared/Cargo.toml
-
-WORKDIR /build
 
 RUN cargo fetch --locked
 
@@ -99,10 +87,10 @@ FROM rust-cargo-build AS rust-build
 WORKDIR /build
 
 # now we copy in the source which is more prone to changes and build it
-COPY ./crates ./crates
+COPY ./src ./src
 
 # the copied sources get a newer mtime than the empty app's build, so cargo rebuilds them
-RUN find ./crates -type f -name '*.rs' -exec touch {} +
+RUN find ./src -type f -name '*.rs' -exec touch {} +
 
 ENV PATH="/output/bin:$PATH"
 
@@ -111,7 +99,7 @@ COPY ./version-bump.patch ./
 RUN [ ! -s version-bump.patch ] || patch --strip 1 < version-bump.patch
 
 # --release not needed, it is implied with install
-RUN cargo auditable install --frozen --path "./crates/${APPLICATION_NAME}/" --root /output --target "${TARGET}"
+RUN cargo auditable install --frozen --path . --root /output --target "${TARGET}"
 
 # Final stage, no `BUILDPLATFORM`, this one is run where it is deployed
 FROM scratch
@@ -126,7 +114,7 @@ COPY <<EOF /etc/group
 appgroup:x:900:appuser
 EOF
 
-COPY --from=rust-build /output/bin/${APPLICATION_NAME} /app/rust-seed
+COPY --from=rust-build /output/bin/${APPLICATION_NAME} /app/advent-of-code-2015
 
 USER appuser
 
@@ -134,4 +122,4 @@ ENV RUST_BACKTRACE=full
 
 WORKDIR /app
 
-ENTRYPOINT ["/app/rust-seed"]
+ENTRYPOINT ["/app/advent-of-code-2015"]

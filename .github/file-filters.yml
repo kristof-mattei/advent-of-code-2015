@@ -8,7 +8,9 @@ rust: &rust
   - *shared
   - "**/*.toml"
   - ".cargo/**"
-  - "crates/**"
+  - "data/examples/**"
+  - "src/**"
+  - "tests/**"
   - Cargo.lock
 deb:
   - *rust
