@@ -15,11 +15,7 @@ include = ["src/**", "/LICENSE", "/LICENSE-*"]
 default = []
 
 [dependencies]
-hashbrown = { version = "=0.17.2", default-features = false, features = [
-    "default-hasher",
-    "equivalent",
-    "inline-more",
-] }
+advent-of-code = { git = "https://github.com/kristof-mattei/advent-of-code" }
 #regex = { version = "1.11.3", features = ["perf", "unicode-perl", "std"] }
 
 [dev-dependencies]
